@@ -73,9 +73,18 @@ Page {
                 linkColor: LomiriColors.orange
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-                text: "<a href='https://github.com/Aarontheissueguy/WaydroidHelper'>" + i18n.tr("SOURCE") + "</a> | <a href='https://github.com/Aarontheissueguy/WaydroidHelper/issues'>" + i18n.tr("ISSUES") + "</a> | <a href='https://www.paypal.com/paypalme/AaronTheIssueGuy'>" + i18n.tr("DONATE") + "</a>"
+                text: "<a href='https://github.com/alpha-liu-01/WaydroidHelper'>" + i18n.tr("SOURCE") + "</a> | <a href='https://github.com/alpha-liu-01/WaydroidHelper/issues'>" + i18n.tr("ISSUES") + "</a>"
                 onLinkActivated: Qt.openUrlExternally(link)
-            }           
+            }
+
+            Label {
+                width: parent.width
+                linkColor: LomiriColors.orange
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                text: i18n.tr("A fork of Waydroid Helper by Aaron Hafer, for phones whose Ubuntu Touch port builds its own Android images.") + "<br><a href='https://github.com/Aarontheissueguy/WaydroidHelper'>" + i18n.tr("ORIGINAL") + "</a> | <a href='https://www.paypal.com/paypalme/AaronTheIssueGuy'>" + i18n.tr("DONATE TO AARON") + "</a>"
+                onLinkActivated: Qt.openUrlExternally(link)
+            }
 
             Label {
                 width: parent.width
@@ -94,6 +103,15 @@ Page {
                 style: Font.Bold
                 text: i18n.tr("General contributions: ") + "Rudi Timmermans"
            }
+
+            Label {
+                width: parent.width
+                linkColor: LomiriColors.orange
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                style: Font.Bold
+                text: i18n.tr("Copyright") + " (c) 2026 alpha-liu-01"
+            }
         }
     }
 }

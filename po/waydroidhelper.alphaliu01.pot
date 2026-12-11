@@ -1,0 +1,516 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the waydroidhelper.alphaliu01 package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: waydroidhelper.alphaliu01\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 15:19+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: ../qml/About.qml:8 ../qml/Main.qml:190
+msgid "About"
+msgstr ""
+
+#: ../qml/About.qml:32
+msgid "WayDroid Helper"
+msgstr ""
+
+#: ../qml/About.qml:50
+msgid "Version: "
+msgstr ""
+
+#: ../qml/About.qml:58
+msgid "A Tweak tool application for WayDroid on Ubuntu Touch."
+msgstr ""
+
+#. TRANSLATORS: Please make sure the URLs are correct
+#: ../qml/About.qml:67
+msgid ""
+"This program is free software: you can redistribute it and/or modify it "
+"under the terms of the GNU General Public License as published by the Free "
+"Software Foundation, either version 3 of the License, or (at your option) "
+"any later version. This program is distributed in the hope that it will be "
+"useful, but WITHOUT ANY WARRANTY; without even the implied warranty of "
+"MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the <a "
+"href='https://www.gnu.org/licenses/gpl-3.0.en.html'>GNU General Public "
+"License</a> for more details."
+msgstr ""
+
+#: ../qml/About.qml:76
+msgid "ISSUES"
+msgstr ""
+
+#: ../qml/About.qml:76
+msgid "SOURCE"
+msgstr ""
+
+#: ../qml/About.qml:85
+msgid ""
+"A fork of Waydroid Helper by Aaron Hafer, for phones whose Ubuntu Touch port "
+"builds its own Android images."
+msgstr ""
+
+#: ../qml/About.qml:85
+msgid "DONATE TO AARON"
+msgstr ""
+
+#: ../qml/About.qml:85
+msgid "ORIGINAL"
+msgstr ""
+
+#: ../qml/About.qml:95 ../qml/About.qml:113
+msgid "Copyright"
+msgstr ""
+
+#: ../qml/About.qml:104
+msgid "General contributions: "
+msgstr ""
+
+#: ../qml/Installer.qml:12 ../qml/Main.qml:267
+msgid "Install Waydroid"
+msgstr ""
+
+#: ../qml/Installer.qml:12
+msgid "Switch images"
+msgstr ""
+
+#: ../qml/Installer.qml:19
+msgid "GAPPS"
+msgstr ""
+
+#: ../qml/Installer.qml:43
+msgid ""
+"By pressing 'start' the installation will, well... start. The installer will "
+"let you know what it is currently doing. The installation might take a "
+"while. You can safely use other apps or turn off the screen, but don't close "
+"this one."
+msgstr ""
+
+#: ../qml/Installer.qml:44
+msgid ""
+"This downloads Android 16 (LineageOS, without Google's apps), built for this "
+"phone by its Ubuntu Touch port: about 1 GB, and it needs about 3 GB of free "
+"space. You can use other apps or turn off the screen meanwhile, but don't "
+"close this one."
+msgstr ""
+
+#: ../qml/Installer.qml:45
+msgid ""
+"Waydroid's images on this phone come from %1, and those do not start here. "
+"This downloads the port's images (about 1 GB) and switches Waydroid to them. "
+"Android's apps and data are kept."
+msgstr ""
+
+#: ../qml/Installer.qml:46
+msgid ""
+"Waydroid's images on this phone come from %1. This downloads the port's "
+"images (about 1 GB) and switches Waydroid to them, so that updates come from "
+"the port. Android's apps and data are kept."
+msgstr ""
+
+#: ../qml/Installer.qml:47
+msgid "Installation starting"
+msgstr ""
+
+#: ../qml/Installer.qml:48
+msgid "Preparing to download system image (with GAPPS)"
+msgstr ""
+
+#: ../qml/Installer.qml:49
+msgid "Preparing to download system image"
+msgstr ""
+
+#: ../qml/Installer.qml:50
+msgid "Downloading system image (with GAPPS)"
+msgstr ""
+
+#: ../qml/Installer.qml:51
+msgid "Downloading system image"
+msgstr ""
+
+#: ../qml/Installer.qml:52
+msgid "Downloading vendor image"
+msgstr ""
+
+#: ../qml/Installer.qml:53 ../qml/Updater.qml:40
+msgid "Validating system image"
+msgstr ""
+
+#: ../qml/Installer.qml:54 ../qml/Updater.qml:41
+msgid "Validating vendor image"
+msgstr ""
+
+#: ../qml/Installer.qml:55 ../qml/Updater.qml:42
+msgid "Extracting system image"
+msgstr ""
+
+#: ../qml/Installer.qml:56 ../qml/Updater.qml:43
+msgid "Extracting vendor image"
+msgstr ""
+
+#: ../qml/Installer.qml:57 ../qml/Updater.qml:44
+msgid "Stopping Android"
+msgstr ""
+
+#: ../qml/Installer.qml:58 ../qml/Updater.qml:45
+msgid "Starting Android again"
+msgstr ""
+
+#: ../qml/Installer.qml:59
+msgid ""
+"Installation complete! Open Android from the main page. The first start "
+"takes about a minute and ends in Android's setup."
+msgstr ""
+
+#: ../qml/Installer.qml:60
+msgid "Waydroid was already installed. Nothing changed."
+msgstr ""
+
+#: ../qml/Installer.qml:61 ../qml/Uninstaller.qml:29 ../qml/Updater.qml:49
+msgid "The password was not accepted. Nothing changed."
+msgstr ""
+
+#: ../qml/Installer.qml:62
+msgid "The installation failed:"
+msgstr ""
+
+#: ../qml/Installer.qml:191 ../qml/Installer.qml:218 ../qml/Installer.qml:269
+#: ../qml/Main.qml:512 ../qml/Main.qml:527 ../qml/PasswordPrompt.qml:58
+#: ../qml/Uninstaller.qml:141 ../qml/Updater.qml:146
+msgid "Ok"
+msgstr ""
+
+#: ../qml/Installer.qml:191 ../qml/Uninstaller.qml:141 ../qml/Updater.qml:146
+msgid "Start"
+msgstr ""
+
+#: ../qml/Installer.qml:210
+msgid "Update Ubuntu Touch first"
+msgstr ""
+
+#: ../qml/Installer.qml:213
+msgid ""
+"Android's images for this phone need Ubuntu Touch %1 or later. Update Ubuntu "
+"Touch, then install Waydroid."
+msgstr ""
+
+#: ../qml/Installer.qml:235
+msgid ""
+" <br><br> There is absolutely no warranty for this to work! Do not use this "
+"installer if you dont want to risk to brick your device permenantly (,which "
+"is highly unlikely though)!"
+msgstr ""
+
+#: ../qml/Installer.qml:235
+msgid ""
+"You are about to use an experimental Waydroid installer! <br> You can check "
+"if your device is supported on <a href=\"https://devices.ubuntu-touch.io"
+"\">https://devices.ubuntu-touch.io</a>"
+msgstr ""
+
+#: ../qml/Installer.qml:241
+msgid "I understand the risk"
+msgstr ""
+
+#: ../qml/Installer.qml:247 ../qml/Installer.qml:302 ../qml/Installer.qml:345
+#: ../qml/PasswordPrompt.qml:78
+msgid "Cancel"
+msgstr ""
+
+#: ../qml/Installer.qml:264
+msgid ""
+"Your device needs Android 14+ images for Waydroid to work but the currently "
+"installed Ubuntu Touch build doesn't support them. <br><br> Please upgrade "
+"to 24.04-2.1 or above (alternatively switch to 24.04-2.x daily update "
+"channel) and try again!"
+msgstr ""
+
+#: ../qml/Installer.qml:286
+msgid ""
+"Waydroid doesn't support OTAs for Android versions past 13 just yet. Your "
+"device can still run unofficial Android 16 images (with some additional "
+"bugs) from <a href=\"https://volla.tech/filedump/waydroid-16\">https://volla."
+"tech/filedump/waydroid-16</a> which Waydroid Helper can setup (excluding "
+"GAPPS). <br><br> Keep in mind currently you must also add the \"Waydroid "
+"Stop app\" icon to your drawer; Waydroid sessions are still left running in "
+"the background despite the window being visually closed, and the UI cannot "
+"be brought back up conveniently otherwise afterward. <br><br> Do you want to "
+"continue?"
+msgstr ""
+
+#: ../qml/Installer.qml:292
+msgid "Yes"
+msgstr ""
+
+#: ../qml/Installer.qml:331
+msgid ""
+"You can install a special version of Waydroid that comes with google apps. "
+"(I personally do not recommend this as it will result in worse privacy.)"
+msgstr ""
+
+#: ../qml/Installer.qml:336
+msgid "Enable GAPPS"
+msgstr ""
+
+#: ../qml/Main.qml:66
+msgid "Checking"
+msgstr ""
+
+#: ../qml/Main.qml:69
+msgid "Not installed"
+msgstr ""
+
+#: ../qml/Main.qml:72
+msgid "Stopping"
+msgstr ""
+
+#: ../qml/Main.qml:75
+msgid "Running"
+msgstr ""
+
+#: ../qml/Main.qml:76
+msgid "Stopped"
+msgstr ""
+
+#: ../qml/Main.qml:77
+msgid "Paused"
+msgstr ""
+
+#: ../qml/Main.qml:87
+msgid "Waydroid needs Ubuntu Touch %1 or later on this phone."
+msgstr ""
+
+#: ../qml/Main.qml:90
+msgid "This phone's Ubuntu Touch port has Android images of its own."
+msgstr ""
+
+#: ../qml/Main.qml:94
+msgid ""
+"Images of %1 from %2. Those do not start on this phone; switch to the port's "
+"images below."
+msgstr ""
+
+#: ../qml/Main.qml:97
+msgid "Images of %1, from %2."
+msgstr ""
+
+#: ../qml/Main.qml:100
+msgid "Images of %1, from this phone's Ubuntu Touch port."
+msgstr ""
+
+#: ../qml/Main.qml:102
+msgid "Images of %1."
+msgstr ""
+
+#: ../qml/Main.qml:185 waydroidhelper.desktop.in.h:1
+msgid "Waydroid Helper"
+msgstr ""
+
+#: ../qml/Main.qml:195
+msgid "Help"
+msgstr ""
+
+#: ../qml/Main.qml:221
+msgid "Android"
+msgstr ""
+
+#: ../qml/Main.qml:248
+msgid "Open"
+msgstr ""
+
+#: ../qml/Main.qml:255
+msgid "Stop"
+msgstr ""
+
+#: ../qml/Main.qml:267
+msgid "Switch to this port's images"
+msgstr ""
+
+#: ../qml/Main.qml:282 ../qml/Updater.qml:28
+msgid "Check for updates"
+msgstr ""
+
+#: ../qml/Main.qml:296
+msgid "Android apps in the app list"
+msgstr ""
+
+#: ../qml/Main.qml:310
+msgid "Stop entry in the app list"
+msgstr ""
+
+#: ../qml/Main.qml:311
+msgid "Closing Android's window leaves Android running. This entry stops it."
+msgstr ""
+
+#: ../qml/Main.qml:332 ../qml/Main.qml:438
+msgid "Waydroid Help"
+msgstr ""
+
+#: ../qml/Main.qml:346 ../qml/Uninstaller.qml:13
+msgid "Uninstall Waydroid"
+msgstr ""
+
+#: ../qml/Main.qml:364
+msgid "Android apps"
+msgstr ""
+
+#: ../qml/Main.qml:399
+msgid "Android's apps get entries once Android has started."
+msgstr ""
+
+#: ../qml/Main.qml:400
+msgid ""
+"Waydroid keeps Android's apps out of Ubuntu Touch's app list. Switch an app "
+"on to give it an entry there. This does not install or remove the app."
+msgstr ""
+
+#: ../qml/Main.qml:443
+msgid "Guide"
+msgstr ""
+
+#: ../qml/Main.qml:457
+msgid "These commands run in the Terminal app. Tap one to copy it."
+msgstr ""
+
+#: ../qml/Main.qml:479
+msgid "Shows whether Android is running."
+msgstr ""
+
+#: ../qml/Main.qml:480
+msgid "Opens Android's window."
+msgstr ""
+
+#: ../qml/Main.qml:481
+msgid "Stops Android."
+msgstr ""
+
+#: ../qml/Main.qml:482
+msgid "Downloads newer images, if there are any, and restarts Android."
+msgstr ""
+
+#: ../qml/Main.qml:483
+msgid ""
+"Connects adb to Android, to copy files in and out with adb push and adb "
+"pull. Turn on USB debugging in Android's developer options first."
+msgstr ""
+
+#: ../qml/Main.qml:484
+msgid "Shows Android's log."
+msgstr ""
+
+#: ../qml/Main.qml:485
+msgid "Shows Waydroid's own log."
+msgstr ""
+
+#: ../qml/Main.qml:504
+msgid "Copied"
+msgstr ""
+
+#: ../qml/Main.qml:507
+msgid ""
+"You copied a command to your clipboard. You can now paste and use it in the "
+"terminal app."
+msgstr ""
+
+#: ../qml/Main.qml:524
+msgid "Waydroid did not stop"
+msgstr ""
+
+#: ../qml/PasswordPrompt.qml:8
+msgid "Authorization"
+msgstr ""
+
+#: ../qml/PasswordPrompt.qml:32
+msgid "Enter your passcode:"
+msgstr ""
+
+#: ../qml/PasswordPrompt.qml:32
+msgid "Enter your password:"
+msgstr ""
+
+#: ../qml/PasswordPrompt.qml:39
+msgid "passcode"
+msgstr ""
+
+#: ../qml/PasswordPrompt.qml:39
+msgid "password"
+msgstr ""
+
+#: ../qml/PasswordPrompt.qml:53
+msgid "Incorrect passcode"
+msgstr ""
+
+#: ../qml/PasswordPrompt.qml:53
+msgid "Incorrect password"
+msgstr ""
+
+#: ../qml/Uninstaller.qml:24
+msgid "Press 'start' to uninstall Waydroid."
+msgstr ""
+
+#: ../qml/Uninstaller.qml:25
+msgid "Uninstallation starting"
+msgstr ""
+
+#: ../qml/Uninstaller.qml:26
+msgid "Stopping Waydroid container service"
+msgstr ""
+
+#: ../qml/Uninstaller.qml:27
+msgid "Cleaning up Waydroid images"
+msgstr ""
+
+#: ../qml/Uninstaller.qml:28
+msgid "Uninstallation complete!"
+msgstr ""
+
+#: ../qml/Uninstaller.qml:30
+msgid "Uninstalling failed:"
+msgstr ""
+
+#: ../qml/Uninstaller.qml:126
+msgid "Also delete Android's apps and data"
+msgstr ""
+
+#: ../qml/Updater.qml:37
+msgid ""
+"This looks for newer Android images and downloads them, if there are any. A "
+"running Android is restarted for them. You can use other apps meanwhile, but "
+"don't close this one."
+msgstr ""
+
+#: ../qml/Updater.qml:38
+msgid "Looking for newer images"
+msgstr ""
+
+#: ../qml/Updater.qml:39
+msgid "Downloading the newer images"
+msgstr ""
+
+#: ../qml/Updater.qml:46
+msgid "Android's images are up to date now."
+msgstr ""
+
+#: ../qml/Updater.qml:47
+msgid "Android's images are up to date. Nothing was downloaded."
+msgstr ""
+
+#: ../qml/Updater.qml:48
+msgid ""
+"Waydroid uses images that came with Ubuntu Touch here, which are updated "
+"with Ubuntu Touch."
+msgstr ""
+
+#: ../qml/Updater.qml:50
+msgid "The update failed:"
+msgstr ""

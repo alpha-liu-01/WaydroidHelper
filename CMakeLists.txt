@@ -12,7 +12,7 @@ execute_process(
 set(QT_IMPORTS_DIR "lib/${ARCH_TRIPLET}")
 
 set(PROJECT_NAME "waydroidhelper")
-set(FULL_PROJECT_NAME "waydroidhelper.aaronhafer")
+set(FULL_PROJECT_NAME "waydroidhelper.alphaliu01")
 set(DATA_DIR /)
 set(DESKTOP_FILE_NAME ${PROJECT_NAME}.desktop)
 
