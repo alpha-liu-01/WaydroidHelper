@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: waydroidhelper.alphaliu01\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 15:19+0000\n"
+"POT-Creation-Date: 2026-12-11 15:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -185,7 +185,7 @@ msgid "The installation failed:"
 msgstr ""
 
 #: ../qml/Installer.qml:191 ../qml/Installer.qml:218 ../qml/Installer.qml:269
-#: ../qml/Main.qml:512 ../qml/Main.qml:527 ../qml/PasswordPrompt.qml:58
+#: ../qml/Main.qml:522 ../qml/Main.qml:537 ../qml/PasswordPrompt.qml:58
 #: ../qml/Uninstaller.qml:141 ../qml/Updater.qml:146
 msgid "Ok"
 msgstr ""
@@ -352,7 +352,7 @@ msgstr ""
 msgid "Closing Android's window leaves Android running. This entry stops it."
 msgstr ""
 
-#: ../qml/Main.qml:332 ../qml/Main.qml:438
+#: ../qml/Main.qml:332 ../qml/Main.qml:448
 msgid "Waydroid Help"
 msgstr ""
 
@@ -364,65 +364,65 @@ msgstr ""
 msgid "Android apps"
 msgstr ""
 
-#: ../qml/Main.qml:399
+#: ../qml/Main.qml:408
 msgid "Android's apps get entries once Android has started."
 msgstr ""
 
-#: ../qml/Main.qml:400
+#: ../qml/Main.qml:409
 msgid ""
 "Waydroid keeps Android's apps out of Ubuntu Touch's app list. Switch an app "
 "on to give it an entry there. This does not install or remove the app."
 msgstr ""
 
-#: ../qml/Main.qml:443
+#: ../qml/Main.qml:453
 msgid "Guide"
 msgstr ""
 
-#: ../qml/Main.qml:457
+#: ../qml/Main.qml:467
 msgid "These commands run in the Terminal app. Tap one to copy it."
 msgstr ""
 
-#: ../qml/Main.qml:479
+#: ../qml/Main.qml:489
 msgid "Shows whether Android is running."
 msgstr ""
 
-#: ../qml/Main.qml:480
+#: ../qml/Main.qml:490
 msgid "Opens Android's window."
 msgstr ""
 
-#: ../qml/Main.qml:481
+#: ../qml/Main.qml:491
 msgid "Stops Android."
 msgstr ""
 
-#: ../qml/Main.qml:482
+#: ../qml/Main.qml:492
 msgid "Downloads newer images, if there are any, and restarts Android."
 msgstr ""
 
-#: ../qml/Main.qml:483
+#: ../qml/Main.qml:493
 msgid ""
 "Connects adb to Android, to copy files in and out with adb push and adb "
 "pull. Turn on USB debugging in Android's developer options first."
 msgstr ""
 
-#: ../qml/Main.qml:484
+#: ../qml/Main.qml:494
 msgid "Shows Android's log."
 msgstr ""
 
-#: ../qml/Main.qml:485
+#: ../qml/Main.qml:495
 msgid "Shows Waydroid's own log."
 msgstr ""
 
-#: ../qml/Main.qml:504
+#: ../qml/Main.qml:514
 msgid "Copied"
 msgstr ""
 
-#: ../qml/Main.qml:507
+#: ../qml/Main.qml:517
 msgid ""
 "You copied a command to your clipboard. You can now paste and use it in the "
 "terminal app."
 msgstr ""
 
-#: ../qml/Main.qml:524
+#: ../qml/Main.qml:534
 msgid "Waydroid did not stop"
 msgstr ""
 

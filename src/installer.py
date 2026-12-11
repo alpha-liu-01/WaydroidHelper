@@ -90,7 +90,9 @@ class Task:
             line = line.strip()
             if line and not line.startswith("[Downloading]") and PROMPT not in line:
                 lines.append(line)
-        return "\n".join(lines[-n:])
+        # Waydroid's errors come as "[time] ERROR: ...", followed by hints
+        errors = [l for l in lines if "ERROR:" in l]
+        return "\n".join((errors or lines)[-n:])
 
 
 class Installer:

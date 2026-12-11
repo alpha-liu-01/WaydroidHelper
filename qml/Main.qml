@@ -391,13 +391,23 @@ MainView {
                 clip: true
                 model: page1.apps
 
-                header: Label {
+                header: Item {
                     width: applist.width
-                    padding: units.gu(2)
-                    wrapMode: Text.WordWrap
-                    text: page1.loaded && page1.apps.length === 0
-                          ? i18n.tr("Android's apps get entries once Android has started.")
-                          : i18n.tr("Waydroid keeps Android's apps out of Ubuntu Touch's app list. Switch an app on to give it an entry there. This does not install or remove the app.")
+                    height: appsHint.height + units.gu(4)
+
+                    Label {
+                        id: appsHint
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                            verticalCenter: parent.verticalCenter
+                            margins: units.gu(2)
+                        }
+                        wrapMode: Text.WordWrap
+                        text: page1.loaded && page1.apps.length === 0
+                              ? i18n.tr("Android's apps get entries once Android has started.")
+                              : i18n.tr("Waydroid keeps Android's apps out of Ubuntu Touch's app list. Switch an app on to give it an entry there. This does not install or remove the app.")
+                    }
                 }
 
                 delegate: ListItem {
