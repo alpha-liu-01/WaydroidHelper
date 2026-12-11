@@ -3,7 +3,7 @@ import Lomiri.Components 1.3
 //import QtQuick.Controls 2.2
 import QtQuick.Layouts 1.3
 import Qt.labs.settings 1.0
-import io.thp.pyotherside 1.3
+import io.thp.pyotherside 1.4
 import Lomiri.Components.Popups 1.3
 
 Page {
@@ -17,6 +17,7 @@ Page {
     property bool completed: false
     property bool running: false
     property alias wipeData: wipe.checked
+    property string result: ""
 
     property string state: "initial"
     property var states: new Map([
@@ -24,7 +25,9 @@ Page {
         [ "starting", i18n.tr("Uninstallation starting") ],
         [ "container", i18n.tr("Stopping Waydroid container service") ],
         [ "cleanup", i18n.tr("Cleaning up Waydroid images") ],
-        [ "complete", i18n.tr("Uninstallation complete!") ],
+        [ "uninstalled", i18n.tr("Uninstallation complete!") ],
+        [ "password", i18n.tr("The password was not accepted. Nothing changed.") ],
+        [ "error", i18n.tr("Uninstalling failed:") ],
     ])
 
     function startUninstallation(password) {
@@ -57,12 +60,15 @@ Page {
 
             progress.indeterminate = !hasProgress;
             uninstallerPage.state = id;
+        }
 
-            if (id === "complete") {
-                uninstallerPage.completed = true;
-                uninstallerPage.running = false;
-                root.unsetAppLifecycleExemption();
-            }
+        onFinished: { // (bool ok, string outcome, string message)
+            uninstallerPage.state = uninstallerPage.states.has(outcome) ? outcome : "error";
+            uninstallerPage.result = message;
+            uninstallerPage.completed = true;
+            uninstallerPage.running = false;
+            root.unsetAppLifecycleExemption();
+            root.refreshStatus();
         }
     }
 
@@ -80,6 +86,16 @@ Page {
             wrapMode: Text.Wrap
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: uninstallerPage.width / 1.5
+        }
+
+        Label {
+            visible: uninstallerPage.result !== ""
+            text: uninstallerPage.result
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+            textSize: Label.Small
+            Layout.alignment: Qt.AlignHCenter
+            Layout.preferredWidth: uninstallerPage.width / 1.3
         }
 
         ProgressBar {
@@ -107,7 +123,7 @@ Page {
             }
 
             Label {
-                text: i18n.tr("Wipe app data")
+                text: i18n.tr("Also delete Android's apps and data")
 
                 MouseArea {
                     anchors.fill: parent
@@ -150,9 +166,11 @@ Page {
         id: python
 
         signal state(string id, bool hasProgress)
+        signal finished(bool ok, string outcome, string message)
 
         Component.onCompleted: {
             python.setHandler('state', state);
+            python.setHandler('finished', finished);
         }
 
         onError: {

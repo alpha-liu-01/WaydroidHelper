@@ -9,7 +9,7 @@ Page {
     id: installerPage
     header: PageHeader {
         id: header
-        title: i18n.tr("Install Waydroid")
+        title: installerPage.force ? i18n.tr("Switch images") : i18n.tr("Install Waydroid")
         opacity: 1
         trailingActionBar {
             actions: [
@@ -17,6 +17,8 @@ Page {
                     id: gappsAction
                     iconName: "google-plus-symbolic"
                     text: i18n.tr("GAPPS")
+                    // a port's own images come without Google's apps
+                    visible: !installerPage.port.known
                     enabled: !running
                     onTriggered: PopupUtils.open(gapps)
                 }
@@ -24,14 +26,24 @@ Page {
         }
     }
 
+    // init -f: replace images from another source with the port's
+    property bool force: false
+    // those images are known not to start here (Waydroid's or Volla's servers)
+    property bool foreign: false
+    property string otaHost: ""
+    property var port: ({ known: false })
     property var gAPPS: false
     property var needsCustomImages: false
     property bool completed: false
     property bool running: false
+    property string result: ""
 
     property string state: "initial"
     property var states: new Map([
         [ "initial", i18n.tr("By pressing 'start' the installation will, well... start. The installer will let you know what it is currently doing. The installation might take a while. You can safely use other apps or turn off the screen, but don't close this one.") ],
+        [ "initial.port", i18n.tr("This downloads Android 16 (LineageOS, without Google's apps), built for this phone by its Ubuntu Touch port: about 1 GB, and it needs about 3 GB of free space. You can use other apps or turn off the screen meanwhile, but don't close this one.") ],
+        [ "initial.force", i18n.tr("Waydroid's images on this phone come from %1, and those do not start here. This downloads the port's images (about 1 GB) and switches Waydroid to them. Android's apps and data are kept.").arg(otaHost) ],
+        [ "initial.switch", i18n.tr("Waydroid's images on this phone come from %1. This downloads the port's images (about 1 GB) and switches Waydroid to them, so that updates come from the port. Android's apps and data are kept.").arg(otaHost) ],
         [ "starting", i18n.tr("Installation starting") ],
         [ "dl.init.gapps", i18n.tr("Preparing to download system image (with GAPPS)") ],
         [ "dl.init.vanilla", i18n.tr("Preparing to download system image") ],
@@ -42,13 +54,19 @@ Page {
         [ "validate.vendor", i18n.tr("Validating vendor image") ],
         [ "extract.system", i18n.tr("Extracting system image") ],
         [ "extract.vendor", i18n.tr("Extracting vendor image") ],
-        [ "complete", i18n.tr("Installation complete!") ],
+        [ "container.stop", i18n.tr("Stopping Android") ],
+        [ "container.start", i18n.tr("Starting Android again") ],
+        [ "installed", i18n.tr("Installation complete! Open Android from the main page. The first start takes about a minute and ends in Android's setup.") ],
+        [ "already", i18n.tr("Waydroid was already installed. Nothing changed.") ],
+        [ "password", i18n.tr("The password was not accepted. Nothing changed.") ],
+        [ "error", i18n.tr("The installation failed:") ],
     ])
 
     function startInstallation(password) {
         installerPage.running = true;
+        installerPage.result = "";
         root.setAppLifecycleExemption();
-        python.call('installer.install', [ password, gAPPS, needsCustomImages ]);
+        python.call('installer.install', [ password, gAPPS, needsCustomImages, force ]);
     }
 
     function showPasswordPrompt() {
@@ -75,12 +93,6 @@ Page {
 
             progress.indeterminate = !hasProgress;
             installerPage.state = id;
-
-            if (id === "complete") {
-                installerPage.completed = true;
-                installerPage.running = false;
-                root.unsetAppLifecycleExemption();
-            }
         }
 
         onDownloadProgress: { // (real current, real target, real speed, string unit)
@@ -93,6 +105,15 @@ Page {
 
             progressText.text = `${current.toFixed(2)} MB/${target.toFixed(2)} MB (${speed.toFixed(2)} ${unit})`;
         }
+
+        onFinished: { // (bool ok, string outcome, string message)
+            installerPage.state = installerPage.states.has(outcome) ? outcome : "error";
+            installerPage.result = message;
+            installerPage.completed = true;
+            installerPage.running = false;
+            root.unsetAppLifecycleExemption();
+            root.refreshStatus();
+        }
     }
 
     ColumnLayout {
@@ -103,17 +124,28 @@ Page {
         spacing: units.gu(2)
 
         Component.onCompleted: {
-            PopupUtils.open(dialogInstall);
-            python.call('installer.needs_custom_images', [], function (needsCustom) {
-                if (needsCustom) {
-                    python.call('installer.supports_a16_images', [], function (supports_a16_images) {
-                        if (!supports_a16_images) {
-                            PopupUtils.open(dialogMustUpgrade);
-                        } else {
-                            PopupUtils.open(dialogCustom);
-                        }
-                    });
+            python.call('installer.port_info', [], function (port) {
+                installerPage.port = port;
+                if (port.known) {
+                    installerPage.state = !force ? "initial.port" : foreign ? "initial.force" : "initial.switch";
+                    if (!port.ready) {
+                        PopupUtils.open(dialogPortTooOld);
+                    }
+                    return;
                 }
+
+                PopupUtils.open(dialogInstall);
+                python.call('installer.needs_custom_images', [], function (needsCustom) {
+                    if (needsCustom) {
+                        python.call('installer.supports_a16_images', [], function (supports_a16_images) {
+                            if (!supports_a16_images) {
+                                PopupUtils.open(dialogMustUpgrade);
+                            } else {
+                                PopupUtils.open(dialogCustom);
+                            }
+                        });
+                    }
+                });
             });
         }
 
@@ -124,6 +156,16 @@ Page {
             wrapMode: Text.Wrap
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: installerPage.width / 1.5
+        }
+
+        Label {
+            visible: installerPage.result !== ""
+            text: installerPage.result
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+            textSize: Label.Small
+            Layout.alignment: Qt.AlignHCenter
+            Layout.preferredWidth: installerPage.width / 1.3
         }
 
         ProgressBar {
@@ -144,6 +186,7 @@ Page {
         Button {
             id: startButton
             visible: !running
+            enabled: installerPage.completed || !installerPage.port.known || installerPage.port.ready
             color: theme.palette.normal.positive
             text: installerPage.completed ? i18n.tr("Ok") : i18n.tr("Start")
             Layout.alignment: Qt.AlignHCenter
@@ -155,6 +198,28 @@ Page {
                 }
 
                 pageStack.pop();
+            }
+        }
+    }
+
+    Component {
+        id: dialogPortTooOld
+
+        Dialog {
+            id: dialoguePortTooOld
+            title: i18n.tr("Update Ubuntu Touch first")
+
+            Label {
+                text: i18n.tr("Android's images for this phone need Ubuntu Touch %1 or later. Update Ubuntu Touch, then install Waydroid.").arg(installerPage.port.needs)
+                wrapMode: Text.Wrap
+            }
+
+            Button {
+                text: i18n.tr("Ok")
+                onClicked: {
+                    PopupUtils.close(dialoguePortTooOld);
+                    pageStack.pop();
+                }
             }
         }
     }
@@ -290,10 +355,12 @@ Page {
 
         signal state(string id, bool hasProgress)
         signal downloadProgress(real current, real target, real speed, string unit)
+        signal finished(bool ok, string outcome, string message)
 
         Component.onCompleted: {
             python.setHandler('state', state);
             python.setHandler('downloadProgress', downloadProgress);
+            python.setHandler('finished', finished);
         }
 
         onError: {

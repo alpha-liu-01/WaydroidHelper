@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021  Aaron Hafer
+ * Copyright (C) 2026  alpha-liu-01
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,7 +18,6 @@
 import QtQuick 2.7
 import Lomiri.Components 1.3
 import QtQuick.Layouts 1.3
-import Qt.labs.settings 1.0
 import io.thp.pyotherside 1.4
 import Lomiri.Components.Popups 1.3
 import GSettings 1.0
@@ -26,7 +26,7 @@ import "modules"
 MainView {
     id: root
     objectName: 'mainView'
-    applicationName: 'waydroidhelper.aaronhafer'
+    applicationName: 'waydroidhelper.alphaliu01'
     automaticOrientation: true
 
     width: units.gu(45)
@@ -34,6 +34,89 @@ MainView {
 
     property var inputMethodHints: Qt.ImhHiddenText
     property var isPasswordNumeric: inputMethodHints & Qt.ImhDigitsOnly
+
+    // Waydroid's state, from main.status.get()
+    property var wd: ({ installed: false, session: "UNKNOWN", systemDate: "", vendorDate: "",
+                        systemOta: "", vendorOta: "", portChannels: false, foreignChannels: false,
+                        otaHost: "", port: { known: false } })
+    property bool statusLoaded: false
+    property bool pythonReady: false
+    property bool stopping: false
+    property bool stopEntry: false
+    // on a port with images of its own: images known not to start (Waydroid's, Volla's)
+    readonly property bool foreignImages: wd.installed && wd.port.known && wd.foreignChannels
+    // or images from a source the helper does not know, such as a test server
+    readonly property bool otherImages: wd.installed && wd.port.known && !wd.portChannels && !wd.foreignChannels
+
+    function refreshStatus() {
+        if (!pythonReady) {
+            return;
+        }
+        python.call('main.status.get', [], (result) => {
+            root.wd = result;
+            root.statusLoaded = true;
+        });
+        python.call('main.stopapp.exists', [], (exists) => {
+            root.stopEntry = exists;
+        });
+    }
+
+    function sessionText() {
+        if (!statusLoaded) {
+            return i18n.tr("Checking");
+        }
+        if (!wd.installed) {
+            return i18n.tr("Not installed");
+        }
+        if (stopping) {
+            return i18n.tr("Stopping");
+        }
+        switch (wd.session) {
+            case "RUNNING": return i18n.tr("Running");
+            case "STOPPED": return i18n.tr("Stopped");
+            case "FROZEN": return i18n.tr("Paused");
+        }
+        return wd.session;
+    }
+
+    function imagesText() {
+        if (!statusLoaded) {
+            return "";
+        }
+        if (wd.port.known && !wd.port.ready) {
+            return i18n.tr("Waydroid needs Ubuntu Touch %1 or later on this phone.").arg(wd.port.needs);
+        }
+        if (!wd.installed) {
+            return wd.port.known ? i18n.tr("This phone's Ubuntu Touch port has Android images of its own.") : "";
+        }
+        var date = wd.systemDate > wd.vendorDate ? wd.systemDate : wd.vendorDate;
+        if (foreignImages) {
+            return i18n.tr("Images of %1 from %2. Those do not start on this phone; switch to the port's images below.").arg(date).arg(wd.otaHost);
+        }
+        if (otherImages) {
+            return i18n.tr("Images of %1, from %2.").arg(date).arg(wd.otaHost);
+        }
+        if (wd.port.known) {
+            return i18n.tr("Images of %1, from this phone's Ubuntu Touch port.").arg(date);
+        }
+        return i18n.tr("Images of %1.").arg(date);
+    }
+
+    function openAndroid() {
+        Qt.openUrlExternally("application:///Waydroid.desktop");
+        statusTimer.restart();
+    }
+
+    function stopAndroid() {
+        root.stopping = true;
+        python.call('main.session.stop', [], (error) => {
+            root.stopping = false;
+            if (error) {
+                PopupUtils.open(dialogError, root, { text: error });
+            }
+            refreshStatus();
+        });
+    }
 
     function checkAppLifecycleExemption() {
         const appidList = gsettings.lifecycleExemptAppids;
@@ -78,6 +161,16 @@ MainView {
         schema.id: "com.canonical.qtmir"
     }
 
+    Timer {
+        id: statusTimer
+        interval: 4000
+        repeat: true
+        triggeredOnStart: true
+        running: root.pythonReady && pageStack.currentPage === page0
+                 && Qt.application.state === Qt.ApplicationActive
+        onTriggered: root.refreshStatus()
+    }
+
     PageStack {
         id: pageStack
 
@@ -96,88 +189,167 @@ MainView {
                             iconName: "info"
                             text: i18n.tr("About")
                             onTriggered: pageStack.push(Qt.resolvedUrl("About.qml"))
-                            
                         },
                         Action {
                             iconName: "dialog-question-symbolic"
                             text: i18n.tr("Help")
-                            onTriggered: Qt.openUrlExternally("https://docs.waydro.id")
+                            onTriggered: pageStack.push(page3)
                         }
                     ]
                 }
             }
 
-            Column {
+            Flickable {
                 anchors {
                     top: header0.bottom
                     bottom: parent.bottom
                     left: parent.left
                     right: parent.right
                 }
+                contentHeight: mainColumn.height
+                clip: true
 
-                ListItem {
-                    height: menuLayout1.height + (divider.visible ? divider.height : 0)
-                    ListItemLayout {
-                        id: menuLayout1
-                        title.text: i18n.tr("Install Waydroid")
-                        ProgressionSlot {}
+                Column {
+                    id: mainColumn
+                    width: parent.width
+
+                    ListItem {
+                        height: statusLayout.height + (divider.visible ? divider.height : 0)
+                        divider.visible: false
+                        ListItemLayout {
+                            id: statusLayout
+                            title.text: i18n.tr("Android")
+                            title.font.weight: Font.Medium
+                            subtitle.text: root.sessionText()
+                            summary.text: root.imagesText()
+                            summary.maximumLineCount: 4
+                            summary.wrapMode: Text.WordWrap
+
+                            Image {
+                                SlotsLayout.position: SlotsLayout.Leading
+                                width: units.gu(6)
+                                height: width
+                                sourceSize.width: width
+                                source: "file:///usr/share/icons/hicolor/512x512/apps/waydroid.png"
+                            }
+                        }
                     }
 
-                    onClicked: {
-                        pageStack.push(Qt.resolvedUrl("Installer.qml"));
-                    }
-                }
+                    Item {
+                        width: parent.width
+                        height: units.gu(7)
+                        visible: root.wd.installed && !root.foreignImages
 
-                ListItem {
-                    height: menuLayout2.height + (divider.visible ? divider.height : 0)
-                    ListItemLayout {
-                        id: menuLayout2
-                        title.text: i18n.tr("Show/Hide apps")
-                        ProgressionSlot {}
-                    }
+                        Row {
+                            anchors.centerIn: parent
+                            spacing: units.gu(2)
 
-                    onClicked: {
-                        PopupUtils.open(dialogHide);
-                        pageStack.push(page1);
-                    }
-                }
+                            Button {
+                                text: i18n.tr("Open")
+                                color: theme.palette.normal.positive
+                                enabled: !root.stopping
+                                onClicked: root.openAndroid()
+                            }
 
-                ListItem {
-                    height: menuLayout3.height + (divider.visible ? divider.height : 0)
-                    ListItemLayout {
-                        id: menuLayout3
-                        title.text: i18n.tr("Waydroid Stop app")
-                        ProgressionSlot {}
+                            Button {
+                                text: i18n.tr("Stop")
+                                enabled: root.wd.session !== "STOPPED" && !root.stopping
+                                onClicked: root.stopAndroid()
+                            }
+                        }
                     }
 
-                    onClicked: {
-                        pageStack.push(page2);
-                    }
-                }
+                    ListItem {
+                        visible: root.statusLoaded && (!root.wd.installed || root.foreignImages || root.otherImages)
+                        height: visible ? installLayout.height + (divider.visible ? divider.height : 0) : 0
+                        ListItemLayout {
+                            id: installLayout
+                            title.text: root.wd.installed ? i18n.tr("Switch to this port's images") : i18n.tr("Install Waydroid")
+                            ProgressionSlot {}
+                        }
 
-                ListItem {
-                    height: menuLayout4.height + (divider.visible ? divider.height : 0)
-                    ListItemLayout {
-                        id: menuLayout4
-                        title.text: i18n.tr("Waydroid Help")
-                        ProgressionSlot {}
-                    }
-
-                    onClicked: {
-                        pageStack.push(page3);
-                    }
-                }
-
-                ListItem {
-                    height: menuLayout5.height + (divider.visible ? divider.height : 0)
-                    ListItemLayout {
-                        id: menuLayout5
-                        title.text: i18n.tr("Uninstall Waydroid")
-                        ProgressionSlot {}
+                        onClicked: {
+                            pageStack.push(Qt.resolvedUrl("Installer.qml"),
+                                           { force: root.wd.installed, foreign: root.foreignImages, otaHost: root.wd.otaHost });
+                        }
                     }
 
-                    onClicked: {
-                        pageStack.push(Qt.resolvedUrl("Uninstaller.qml"));
+                    ListItem {
+                        visible: root.wd.installed && !root.foreignImages
+                        height: visible ? updateLayout.height + (divider.visible ? divider.height : 0) : 0
+                        ListItemLayout {
+                            id: updateLayout
+                            title.text: i18n.tr("Check for updates")
+                            ProgressionSlot {}
+                        }
+
+                        onClicked: {
+                            pageStack.push(Qt.resolvedUrl("Updater.qml"));
+                        }
+                    }
+
+                    ListItem {
+                        visible: root.wd.installed
+                        height: visible ? appsLayout.height + (divider.visible ? divider.height : 0) : 0
+                        ListItemLayout {
+                            id: appsLayout
+                            title.text: i18n.tr("Android apps in the app list")
+                            ProgressionSlot {}
+                        }
+
+                        onClicked: {
+                            pageStack.push(page1);
+                        }
+                    }
+
+                    ListItem {
+                        visible: root.wd.installed
+                        height: visible ? stopLayout.height + (divider.visible ? divider.height : 0) : 0
+                        ListItemLayout {
+                            id: stopLayout
+                            title.text: i18n.tr("Stop entry in the app list")
+                            summary.text: i18n.tr("Closing Android's window leaves Android running. This entry stops it.")
+                            summary.wrapMode: Text.WordWrap
+                            summary.maximumLineCount: 3
+
+                            Switch {
+                                id: stopSwitch
+                                SlotsLayout.position: SlotsLayout.Trailing
+                                checked: root.stopEntry
+                                onClicked: {
+                                    python.call(root.stopEntry ? 'main.stopapp.remove' : 'main.stopapp.create', [], (exists) => {
+                                        root.stopEntry = exists;
+                                    });
+                                }
+                            }
+                        }
+                    }
+
+                    ListItem {
+                        height: helpLayout.height + (divider.visible ? divider.height : 0)
+                        ListItemLayout {
+                            id: helpLayout
+                            title.text: i18n.tr("Waydroid Help")
+                            ProgressionSlot {}
+                        }
+
+                        onClicked: {
+                            pageStack.push(page3);
+                        }
+                    }
+
+                    ListItem {
+                        visible: root.wd.installed
+                        height: visible ? uninstallLayout.height + (divider.visible ? divider.height : 0) : 0
+                        ListItemLayout {
+                            id: uninstallLayout
+                            title.text: i18n.tr("Uninstall Waydroid")
+                            ProgressionSlot {}
+                        }
+
+                        onClicked: {
+                            pageStack.push(Qt.resolvedUrl("Uninstaller.qml"));
+                        }
                     }
                 }
             }
@@ -189,29 +361,26 @@ MainView {
             visible: false
             header: PageHeader {
                 id: header1
-                title: i18n.tr('Show/Hide')
+                title: i18n.tr("Android apps")
             }
 
-            Component {
-                id: dialogHide
+            property var apps: []
+            property bool loaded: false
 
-                Dialog {
-                    id: dialogueHide
-                    title: i18n.tr("Show/Hide apps")
-                    Label {
-                        text: i18n.tr("Swipe on the listed apps to either hide them(bin) or show them(plus) in the Appdrawer. This will NOT install or uninstall the selected app. Reload the Appdrawer for the changes to take effect.")
-                        wrapMode: Text.Wrap
-                    }
+            function load() {
+                python.call('main.appdrawer.list', [], (apps) => {
+                    page1.apps = apps;
+                    page1.loaded = true;
+                });
+            }
 
-                    Button {
-                        color: "green"
-                        text: i18n.tr ("Ok")
-                        onClicked: PopupUtils.close(dialogueHide)
-                    }
+            onVisibleChanged: {
+                if (visible) {
+                    load();
                 }
             }
 
-            Flickable {
+            ListView {
                 id: applist
                 anchors {
                     top: header1.bottom
@@ -219,54 +388,40 @@ MainView {
                     left: parent.left
                     right: parent.right
                 }
-                contentHeight: applistcolumn.implicitHeight
+                clip: true
+                model: page1.apps
 
-                // this will not have any effect
-                ViewItems.selectMode: true
+                header: Label {
+                    width: applist.width
+                    padding: units.gu(2)
+                    wrapMode: Text.WordWrap
+                    text: page1.loaded && page1.apps.length === 0
+                          ? i18n.tr("Android's apps get entries once Android has started.")
+                          : i18n.tr("Waydroid keeps Android's apps out of Ubuntu Touch's app list. Switch an app on to give it an entry there. This does not install or remove the app.")
+                }
 
-                property var repeaterModel: []
+                delegate: ListItem {
+                    height: appLayout.height + (divider.visible ? divider.height : 0)
+                    ListItemLayout {
+                        id: appLayout
+                        title.text: modelData.name
+                        subtitle.text: modelData.package
 
-                Column {
-                    id: applistcolumn
-                    // this will work
-                    ViewItems.selectMode: false
-                    width: parent.width
+                        Image {
+                            SlotsLayout.position: SlotsLayout.Leading
+                            width: units.gu(5)
+                            height: width
+                            sourceSize.width: width
+                            source: modelData.icon ? "file://" + modelData.icon : ""
+                        }
 
-                    Repeater {
-                        model: applist.repeaterModel
-
-                        ListItem {
-                            Label {
-                                text: modelData
-                                anchors.centerIn: parent
-                                font.pointSize: 35
-                                wrapMode: Text.WordWrap
-                            }
-
-                            leadingActions: ListItemActions {
-                                actions: [
-                                    Action {
-                                        iconName: "delete"
-                                        onTriggered: {
-                                            python.call('appdrawer.hide', [modelData], (returnValue) => {
-                                                console.log('hide was executed');
-                                            });
-                                        }
-                                    }
-                                ]
-                            }
-
-                            trailingActions: ListItemActions {
-                                actions: [
-                                    Action {
-                                        iconName: "add"
-                                        onTriggered: {
-                                            python.call('appdrawer.show', [modelData], (returnValue) => {
-                                                console.log('show was executed');
-                                            });
-                                        }
-                                    }
-                                ]
+                        Switch {
+                            SlotsLayout.position: SlotsLayout.Trailing
+                            checked: modelData.shown
+                            onClicked: {
+                                python.call('main.appdrawer.set_shown', [modelData.package, !modelData.shown], () => {
+                                    page1.load();
+                                });
                             }
                         }
                     }
@@ -275,146 +430,102 @@ MainView {
         }
 
         Page {
-            id: page2
+            id: page3
             visible: false
             anchors.fill: parent
             header: PageHeader {
-                id: header2
-                title: i18n.tr("Waydroid Stop")
+                id: header3
+                title: i18n.tr("Waydroid Help")
+                trailingActionBar {
+                    actions: [
+                        Action {
+                            iconName: "external-link"
+                            text: i18n.tr("Guide")
+                            onTriggered: Qt.openUrlExternally(root.wd.port.known ? root.wd.port.guide : "https://docs.waydro.id")
+                        }
+                    ]
+                }
             }
 
-            Label {
-                id: stopappExplain
+            CenteredLabel {
+                id: helpExplain
                 anchors {
-                    top: header2.bottom
-                    topMargin: 5
-                    horizontalCenter: parent.horizontalCenter
+                    top: header3.bottom
+                    topMargin: units.gu(2)
                 }
                 width: parent.width * 0.9
-                text: i18n.tr("The 'Waydroid Stop app' allows you to easily stop Waydroid without entering the terminal. Once you press 'Add' a new icon will appear in your appdrawer. Pressing this icon will stop Waydroid if it has crashed or anything else went wrong. If you open any of your Android apps, waydroid will start automaticly again.")
-                font.pointSize: 25
-                wrapMode: Text.WordWrap
+                text: i18n.tr("These commands run in the Terminal app. Tap one to copy it.")
+                textSize: Label.Medium
+                font.weight: Font.Medium
             }
 
-            Image {
+            Flickable {
                 anchors {
-                    left: parent.left
-                    leftMargin: parent.width / 8
-                    right: parent.right
-                    rightMargin: parent.width / 8
-                    top: stopappExplain.bottom
-                    bottom: removeButton.top
-                }
-                fillMode: Image.PreserveAspectFit
-                source: "../assets/waydroidstop.jpg"
-            }
-
-            Button {
-                id: removeButton
-                anchors {
-                    left: parent.left
-                    leftMargin: parent.width / 8
+                    top: helpExplain.bottom
+                    topMargin: units.gu(2)
                     bottom: parent.bottom
-                    bottomMargin: 20
+                    bottomMargin: units.gu(1)
+                    horizontalCenter: parent.horizontalCenter
                 }
-                color: theme.palette.normal.negative
-                text: i18n.tr("Remove")
-
-                onClicked: {
-                    python.call('stopapp.remove', []);
-                }
-            }
-
-            Button {
-                anchors {
-                    right: parent.right
-                    rightMargin: parent.width / 8
-                    bottom: parent.bottom
-                    bottomMargin: 20
-                }
-                color: theme.palette.normal.positive
-                text: i18n.tr("Add")
-                onClicked: {
-                    python.call('stopapp.create', []);
+                width: page3.width * 0.9
+                contentHeight: helpList.implicitHeight
+                clip: true
+                Label {
+                    id: helpList
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                    }
+                    text: "<a href='waydroid status'>waydroid status</a><br>" + i18n.tr("Shows whether Android is running.") + "<br><br>" +
+                        "<a href='waydroid show-full-ui'>waydroid show-full-ui</a><br>" + i18n.tr("Opens Android's window.") + "<br><br>" +
+                        "<a href='waydroid session stop'>waydroid session stop</a><br>" + i18n.tr("Stops Android.") + "<br><br>" +
+                        "<a href='sudo waydroid upgrade'>sudo waydroid upgrade</a><br>" + i18n.tr("Downloads newer images, if there are any, and restarts Android.") + "<br><br>" +
+                        "<a href='waydroid adb connect'>waydroid adb connect</a><br>" + i18n.tr("Connects adb to Android, to copy files in and out with adb push and adb pull. Turn on USB debugging in Android's developer options first.") + "<br><br>" +
+                        "<a href='waydroid logcat'>waydroid logcat</a><br>" + i18n.tr("Shows Android's log.") + "<br><br>" +
+                        "<a href='waydroid log'>waydroid log</a><br>" + i18n.tr("Shows Waydroid's own log.")
+                    wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                    textFormat: Text.RichText
+                    onLinkActivated: {
+                        const mimeData = Clipboard.newData();
+                        mimeData.text = link;
+                        Clipboard.push(mimeData);
+                        PopupUtils.open(dialogCopy);
+                    }
                 }
             }
         }
     }
 
-    Page {
-        id: page3
-        visible: false
-        anchors.fill: parent
-        header: PageHeader {
-            id: header3
-            title: i18n.tr("Waydroid Help")
-        }
+    Component {
+        id: dialogCopy
 
-        CenteredLabel {
-            id: helpExplain
-            anchors {
-                top: header3.bottom
-                topMargin: 5
-            }
-            width: parent.width * 0.9
-            text: i18n.tr ("<b>You need to run these commands in the terminal app. Tap a command to copy it to the clipboard.</b><br><br>")
-            textSize: Label.Large
-            textFormat: Text.RichText
-        }
+        Dialog {
+            id: dialogueCopy
+            title: i18n.tr("Copied")
 
-        Flickable {
-            anchors {
-                top: helpExplain.bottom
-                topMargin: 5
-                bottom: parent.bottom
-                bottomMargin: 5
-                horizontalCenter: parent.horizontalCenter
-            }
-            width: page3.width * 0.9
-            contentHeight: helpList.implicitHeight
-            clip: true
             Label {
-                id: helpList
-                anchors {
-                    left: parent.left
-                    right: parent.right
-                }
-                text: i18n.tr("<a href='waydroid -h'>waydroid -h</a>, --help show this help message and exit <br><br>" +
-                    "<a href='waydroid -V'>waydroid -V</a>, --version show program's version number and exit <br><br>" +
-                    "<a href='waydroid -l LOG'>waydroid -l LOG</a>, --log LOG path to log file <br><br>" +
-                    "<a href='waydroid --details-to-stdout'>waydroid --details-to-stdout</a> print details (e.g. build output) to stdout, instead of writing to the log <br><br>" +
-                    "<a href='waydroid -v'>waydroid -v</a>, --verbose write even more to the logfiles (this may reduce performance) <br><br>" +
-                    "<a href='waydroid -q'>waydroid -q</a>, --quiet do not output any log messages")
-                textSize: Label.Large
-                textFormat: Text.RichText
-                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-                onLinkActivated: {
-                    const mimeData = Clipboard.newData();
-                    mimeData.text = link;
-                    Clipboard.push(mimeData);
-                    PopupUtils.open(dialogCopy);
-                }
+                text: i18n.tr("You copied a command to your clipboard. You can now paste and use it in the terminal app.")
+                wrapMode: Text.Wrap
+            }
 
+            Button {
+                text: i18n.tr("Ok")
+                color: theme.palette.normal.focus
+                onClicked: PopupUtils.close(dialogueCopy)
             }
         }
+    }
 
-        Component {
-            id: dialogCopy
+    Component {
+        id: dialogError
 
-            Dialog {
-                id: dialogueCopy
-                title: "Copied"
+        Dialog {
+            id: dialogueError
+            title: i18n.tr("Waydroid did not stop")
 
-                Label {
-                    text: i18n.tr("You copied a command to your clipboard. You can now paste and use it in the terminal app.")
-                    wrapMode: Text.Wrap
-                }
-
-                Button {
-                    text: i18n.tr("Ok")
-                    color: theme.palette.normal.focus
-                    onClicked: PopupUtils.close(dialogueCopy)
-                }
+            Button {
+                text: i18n.tr("Ok")
+                onClicked: PopupUtils.close(dialogueError)
             }
         }
     }
@@ -425,15 +536,12 @@ MainView {
         Component.onCompleted: {
             addImportPath(Qt.resolvedUrl('../src/'));
 
-            importNames('main', ['appdrawer'], () => {
-                python.call('appdrawer.clean', [], (returnValue) => {
-                    console.log('appdrawer.clean returned ' + returnValue);
-                    applist.repeaterModel = returnValue;
-                });
+            importModule('main', () => {
+                root.pythonReady = true;
+                root.refreshStatus();
             });
             importNames('installer', ['installer'], () => {});
-            importNames('main', ['stopapp'], () => {});
-            
+
             importModule('pam', () => {});
             importModule('password_type', () => {
                 const PASSWORD_TYPE_KEYBOARD = 0;
