@@ -18,7 +18,8 @@ Current features:
 * Check for updates (`waydroid upgrade`), with download progress
 * Android apps in Ubuntu Touch's app list: switch apps on or off. Waydroid on Ubuntu
   Touch hides every app entry again each time Android starts; an app switched on here
-  gets an entry of its own, which stays.
+  gets an entry of its own, which stays. It opens the app in Waydroid's full window, so
+  Android's Home button and its other apps keep working.
 * An entry in the app list that stops Android
 * Uninstall Waydroid
 * Help: commands for the Terminal app

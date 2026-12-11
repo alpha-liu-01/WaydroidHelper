@@ -27,6 +27,11 @@ APPS_DIR = os.path.join(HOME, ".local/share/applications")
 WAYDROID_CFG = "/var/lib/waydroid/waydroid.cfg"
 IMAGES = ("system.img", "vendor.img")
 WAYDROID_ICON = "/usr/share/icons/hicolor/512x512/apps/waydroid.png"
+# Android apps' entries open through this script (see it for why). The entries
+# outlive this version of the click, so they name its "current" folder.
+_OPEN_APP_INSTALLED = "/opt/click.ubuntu.com/waydroidhelper.alphaliu01/current/src/open-app.sh"
+OPEN_APP = (_OPEN_APP_INSTALLED if os.path.exists(_OPEN_APP_INSTALLED)
+            else os.path.join(os.path.dirname(os.path.abspath(__file__)), "open-app.sh"))
 
 
 def _read_desktop(path):
@@ -146,10 +151,23 @@ class Appdrawer:
         return sorted(n[len(self.PREFIX):-len(".desktop")] for n in names
                       if n.startswith(self.PREFIX) and n.endswith(".desktop"))
 
+    @staticmethod
+    def _through_open_app(command):
+        """`waydroid app launch|intent ...` as a call of OPEN_APP, which ends
+        in Waydroid's full window instead of a window for the one app."""
+        prefix = "waydroid app "
+        if command.startswith(prefix):
+            return "sh %s %s" % (OPEN_APP, command[len(prefix):])
+        return command
+
     def _write_own(self, package):
         desktop = _read_desktop(self._source(package))
         if not desktop.has_section("Desktop Entry"):
             return
+        for section in desktop.sections():
+            if section == "Desktop Entry" or section.startswith("Desktop Action "):
+                if desktop.has_option(section, "Exec"):
+                    desktop[section]["Exec"] = self._through_open_app(desktop[section]["Exec"])
         desktop["Desktop Entry"]["NoDisplay"] = "false"
         desktop["Desktop Entry"][self.SOURCE_KEY] = self.PREFIX + package + ".desktop"
         _write_desktop(desktop, self._own(package))

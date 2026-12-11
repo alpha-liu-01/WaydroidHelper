@@ -549,6 +549,8 @@ MainView {
             importModule('main', () => {
                 root.pythonReady = true;
                 root.refreshStatus();
+                // entries written by an earlier version get its fixes
+                python.call('main.appdrawer.sync', []);
             });
             importNames('installer', ['installer'], () => {});
 

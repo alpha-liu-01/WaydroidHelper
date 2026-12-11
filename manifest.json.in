@@ -9,7 +9,7 @@
             "desktop": "waydroidhelper.desktop"
         }
     },
-    "version": "3.5.0",
+    "version": "3.5.1",
     "maintainer": "alpha-liu-01 <116528196+alpha-liu-01@users.noreply.github.com>",
     "framework": "@CLICK_FRAMEWORK@"
 }
