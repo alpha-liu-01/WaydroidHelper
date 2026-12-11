@@ -116,11 +116,11 @@ MainView {
                 }
 
                 ListItem {
-                    Label {
-                        anchors.centerIn: parent
-                        text: i18n.tr("Install Waydroid 📲>")
-                        font.pointSize: 35
-                        wrapMode: Text.WordWrap
+                    height: menuLayout1.height + (divider.visible ? divider.height : 0)
+                    ListItemLayout {
+                        id: menuLayout1
+                        title.text: i18n.tr("Install Waydroid")
+                        ProgressionSlot {}
                     }
 
                     onClicked: {
@@ -129,11 +129,11 @@ MainView {
                 }
 
                 ListItem {
-                    Label {
-                        anchors.centerIn: parent
-                        text: i18n.tr("Show/Hide apps 🙈>")
-                        font.pointSize: 35
-                        wrapMode: Text.WordWrap
+                    height: menuLayout2.height + (divider.visible ? divider.height : 0)
+                    ListItemLayout {
+                        id: menuLayout2
+                        title.text: i18n.tr("Show/Hide apps")
+                        ProgressionSlot {}
                     }
 
                     onClicked: {
@@ -143,11 +143,11 @@ MainView {
                 }
 
                 ListItem {
-                    Label {
-                        anchors.centerIn: parent
-                        text: i18n.tr("Waydroid Stop app 🛑>")
-                        font.pointSize: 35
-                        wrapMode: Text.WordWrap
+                    height: menuLayout3.height + (divider.visible ? divider.height : 0)
+                    ListItemLayout {
+                        id: menuLayout3
+                        title.text: i18n.tr("Waydroid Stop app")
+                        ProgressionSlot {}
                     }
 
                     onClicked: {
@@ -156,11 +156,11 @@ MainView {
                 }
 
                 ListItem {
-                    Label {
-                        anchors.centerIn: parent
-                        text: i18n.tr("Waydroid Help ❓>")
-                        font.pointSize: 35
-                        wrapMode: Text.WordWrap
+                    height: menuLayout4.height + (divider.visible ? divider.height : 0)
+                    ListItemLayout {
+                        id: menuLayout4
+                        title.text: i18n.tr("Waydroid Help")
+                        ProgressionSlot {}
                     }
 
                     onClicked: {
@@ -169,11 +169,11 @@ MainView {
                 }
 
                 ListItem {
-                    Label {
-                        anchors.centerIn: parent
-                        text: i18n.tr("Uninstall Waydroid 🗑>")
-                        font.pointSize: 35
-                        wrapMode: Text.WordWrap
+                    height: menuLayout5.height + (divider.visible ? divider.height : 0)
+                    ListItemLayout {
+                        id: menuLayout5
+                        title.text: i18n.tr("Uninstall Waydroid")
+                        ProgressionSlot {}
                     }
 
                     onClicked: {

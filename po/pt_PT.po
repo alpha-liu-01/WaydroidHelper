@@ -194,29 +194,13 @@ msgstr "WayDroid Helper"
 msgid "Help"
 msgstr "Ajudar"
 
-#: ../qml/Main.qml:121
-msgid "Install Waydroid 📲>"
-msgstr "Instalar WayDroid 📲>"
-
-#: ../qml/Main.qml:134
-msgid "Show/Hide apps 🙈>"
-msgstr "Mostrar/Ocultar apps 🙈>"
-
 #: ../qml/Main.qml:148
-msgid "Waydroid Stop app 🛑>"
-msgstr "Parar WayDroid App 🛑>"
-
-#: ../qml/Main.qml:161
-msgid "Waydroid Help ❓>"
-msgstr "Ajuda Waydroid ❓>"
+msgid "Waydroid Stop app"
+msgstr "Parar WayDroid App"
 
 #: ../qml/Main.qml:200
 msgid "Show/Hide apps"
 msgstr "Mostrar/Ocultar apps"
-
-#: ../qml/Main.qml:174
-msgid "Uninstall Waydroid 🗑>"
-msgstr "Desinstalar WayDroid 🗑>"
 
 #: ../qml/Main.qml:192
 msgid "Show/Hide"

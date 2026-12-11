@@ -105,25 +105,13 @@ msgstr "GAPPS aktivieren"
 msgid "Waydroid Helper"
 msgstr "Waydroid Helper"
 
-#: ../qml/Main.qml:70
-msgid "Install Waydroid 📲>"
-msgstr "Waydroid Installieren 📲>"
-
 #: ../qml/Main.qml:83
-msgid "Show/Hide apps 🙈>"
-msgstr "Apps zeigen/verstecken 🙈>"
+msgid "Show/Hide apps"
+msgstr "Apps zeigen/verstecken"
 
 #: ../qml/Main.qml:97
-msgid "Waydroid Stop app 🛑>"
-msgstr "Waydroid Stop App 🛑>"
-
-#: ../qml/Main.qml:110
-msgid "Waydroid Help ❓>"
-msgstr "Waydroid Help ❓>"
-
-#: ../qml/Main.qml:124
-msgid "Uninstall Waydroid 🗑>"
-msgstr "Waydroid deinstallieren 🗑>"
+msgid "Waydroid Stop app"
+msgstr "Waydroid Stop App"
 
 #: ../qml/Main.qml:146
 msgid "Show/Hide"

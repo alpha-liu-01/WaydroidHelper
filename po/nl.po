@@ -211,25 +211,9 @@ msgstr "Waydroid-hulpapp"
 msgid "Help"
 msgstr "Hulp"
 
-#: ../qml/Main.qml:121
-msgid "Install Waydroid 📲>"
-msgstr "Waydroid installeren 📲>"
-
-#: ../qml/Main.qml:134
-msgid "Show/Hide apps 🙈>"
-msgstr "Apps tonen/verbergen 🙈>"
-
 #: ../qml/Main.qml:148
-msgid "Waydroid Stop app 🛑>"
-msgstr "App afsluiten 🛑>"
-
-#: ../qml/Main.qml:161
-msgid "Waydroid Help ❓>"
-msgstr "Hulppagina ❓>"
-
-#: ../qml/Main.qml:174
-msgid "Uninstall Waydroid 🗑>"
-msgstr "Waydroid verwijderen 🗑>"
+msgid "Waydroid Stop app"
+msgstr "App afsluiten"
 
 #: ../qml/Main.qml:192
 msgid "Show/Hide"
