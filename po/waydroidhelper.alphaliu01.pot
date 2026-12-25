@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: waydroidhelper.alphaliu01\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 15:43+0000\n"
+"POT-Creation-Date: 2026-12-25 14:27+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: ../qml/About.qml:8 ../qml/Main.qml:190
+#: ../qml/About.qml:8 ../qml/Main.qml:211
 msgid "About"
 msgstr ""
 
@@ -76,7 +76,74 @@ msgstr ""
 msgid "General contributions: "
 msgstr ""
 
-#: ../qml/Installer.qml:12 ../qml/Main.qml:267
+#: ../qml/AppPage.qml:40 ../qml/Options.qml:65
+msgid "That did not work"
+msgstr ""
+
+#: ../qml/AppPage.qml:58 ../qml/Main.qml:269
+msgid "Open"
+msgstr ""
+
+#: ../qml/AppPage.qml:74
+msgid "Show in the app list"
+msgstr ""
+
+#: ../qml/AppPage.qml:98
+msgid "Permissions, storage, force stop"
+msgstr ""
+
+#: ../qml/AppPage.qml:99
+msgid "Opens Android's page for this app."
+msgstr ""
+
+#: ../qml/AppPage.qml:100
+msgid "Start Android first."
+msgstr ""
+
+#: ../qml/AppPage.qml:112
+msgid "Remove from Android"
+msgstr ""
+
+#: ../qml/AppPage.qml:128
+msgid "Remove %1?"
+msgstr ""
+
+#: ../qml/AppPage.qml:129
+msgid ""
+"The app and its data are deleted from Android. Apps that came with Android "
+"stay."
+msgstr ""
+
+#: ../qml/AppPage.qml:132
+msgid "Remove"
+msgstr ""
+
+#: ../qml/AppPage.qml:143 ../qml/Installer.qml:247 ../qml/Installer.qml:302
+#: ../qml/Installer.qml:345 ../qml/PasswordPrompt.qml:78
+msgid "Cancel"
+msgstr ""
+
+#: ../qml/InstallApk.qml:30 ../qml/Main.qml:406
+msgid "Install an app from a file"
+msgstr ""
+
+#: ../qml/InstallApk.qml:60 ../qml/Main.qml:74
+msgid "Not installed"
+msgstr ""
+
+#: ../qml/InstallApk.qml:61
+msgid "Android installs the app now. It appears in the list in a moment."
+msgstr ""
+
+#: ../qml/InstallApk.qml:61
+msgid "Sent to Android"
+msgstr ""
+
+#: ../qml/InstallApk.qml:75
+msgid "Handing the app to Android"
+msgstr ""
+
+#: ../qml/Installer.qml:12 ../qml/Main.qml:288
 msgid "Install Waydroid"
 msgstr ""
 
@@ -185,12 +252,14 @@ msgid "The installation failed:"
 msgstr ""
 
 #: ../qml/Installer.qml:191 ../qml/Installer.qml:218 ../qml/Installer.qml:269
-#: ../qml/Main.qml:522 ../qml/Main.qml:537 ../qml/PasswordPrompt.qml:58
-#: ../qml/Uninstaller.qml:141 ../qml/Updater.qml:146
+#: ../qml/Main.qml:576 ../qml/Main.qml:591 ../qml/Main.qml:606
+#: ../qml/PasswordPrompt.qml:58 ../qml/Uninstaller.qml:141
+#: ../qml/Updater.qml:146
 msgid "Ok"
 msgstr ""
 
-#: ../qml/Installer.qml:191 ../qml/Uninstaller.qml:141 ../qml/Updater.qml:146
+#: ../qml/Installer.qml:191 ../qml/Main.qml:269 ../qml/Uninstaller.qml:141
+#: ../qml/Updater.qml:146
 msgid "Start"
 msgstr ""
 
@@ -220,11 +289,6 @@ msgstr ""
 
 #: ../qml/Installer.qml:241
 msgid "I understand the risk"
-msgstr ""
-
-#: ../qml/Installer.qml:247 ../qml/Installer.qml:302 ../qml/Installer.qml:345
-#: ../qml/PasswordPrompt.qml:78
-msgid "Cancel"
 msgstr ""
 
 #: ../qml/Installer.qml:264
@@ -262,168 +326,279 @@ msgstr ""
 msgid "Enable GAPPS"
 msgstr ""
 
-#: ../qml/Main.qml:66
+#: ../qml/Main.qml:71
 msgid "Checking"
 msgstr ""
 
-#: ../qml/Main.qml:69
-msgid "Not installed"
-msgstr ""
-
-#: ../qml/Main.qml:72
+#: ../qml/Main.qml:77
 msgid "Stopping"
 msgstr ""
 
-#: ../qml/Main.qml:75
+#: ../qml/Main.qml:80
 msgid "Running"
 msgstr ""
 
-#: ../qml/Main.qml:76
+#: ../qml/Main.qml:81
 msgid "Stopped"
 msgstr ""
 
-#: ../qml/Main.qml:77
+#: ../qml/Main.qml:82
 msgid "Paused"
 msgstr ""
 
-#: ../qml/Main.qml:87
+#: ../qml/Main.qml:92
+msgid ""
+"The Android addon is installed, and its Android image is not. It has no "
+"public address yet: see the addon's README."
+msgstr ""
+
+#: ../qml/Main.qml:95
 msgid "Waydroid needs Ubuntu Touch %1 or later on this phone."
 msgstr ""
 
-#: ../qml/Main.qml:90
+#: ../qml/Main.qml:98
 msgid "This phone's Ubuntu Touch port has Android images of its own."
 msgstr ""
 
-#: ../qml/Main.qml:94
+#: ../qml/Main.qml:102
+msgid "Images of %1, installed by hand."
+msgstr ""
+
+#: ../qml/Main.qml:105
 msgid ""
 "Images of %1 from %2. Those do not start on this phone; switch to the port's "
 "images below."
 msgstr ""
 
-#: ../qml/Main.qml:97
+#: ../qml/Main.qml:108
 msgid "Images of %1, from %2."
 msgstr ""
 
-#: ../qml/Main.qml:100
+#: ../qml/Main.qml:111
 msgid "Images of %1, from this phone's Ubuntu Touch port."
 msgstr ""
 
-#: ../qml/Main.qml:102
+#: ../qml/Main.qml:113
 msgid "Images of %1."
 msgstr ""
 
-#: ../qml/Main.qml:185 waydroidhelper.desktop.in.h:1
+#: ../qml/Main.qml:121
+msgid "Android did not start"
+msgstr ""
+
+#: ../qml/Main.qml:206 waydroidhelper.desktop.in.h:1
 msgid "Waydroid Helper"
 msgstr ""
 
-#: ../qml/Main.qml:195
+#: ../qml/Main.qml:216
 msgid "Help"
 msgstr ""
 
-#: ../qml/Main.qml:221
+#: ../qml/Main.qml:242
 msgid "Android"
 msgstr ""
 
-#: ../qml/Main.qml:248
-msgid "Open"
-msgstr ""
-
-#: ../qml/Main.qml:255
+#: ../qml/Main.qml:276
 msgid "Stop"
 msgstr ""
 
-#: ../qml/Main.qml:267
+#: ../qml/Main.qml:288
 msgid "Switch to this port's images"
 msgstr ""
 
-#: ../qml/Main.qml:282 ../qml/Updater.qml:28
+#: ../qml/Main.qml:303 ../qml/Updater.qml:28
 msgid "Check for updates"
 msgstr ""
 
-#: ../qml/Main.qml:296
-msgid "Android apps in the app list"
-msgstr ""
-
-#: ../qml/Main.qml:310
-msgid "Stop entry in the app list"
-msgstr ""
-
-#: ../qml/Main.qml:311
-msgid "Closing Android's window leaves Android running. This entry stops it."
-msgstr ""
-
-#: ../qml/Main.qml:332 ../qml/Main.qml:448
-msgid "Waydroid Help"
-msgstr ""
-
-#: ../qml/Main.qml:346 ../qml/Uninstaller.qml:13
-msgid "Uninstall Waydroid"
-msgstr ""
-
-#: ../qml/Main.qml:364
+#: ../qml/Main.qml:317 ../qml/Main.qml:401
 msgid "Android apps"
 msgstr ""
 
-#: ../qml/Main.qml:408
+#: ../qml/Main.qml:318
+msgid "Open, show in the app list, install, remove"
+msgstr ""
+
+#: ../qml/Main.qml:332 ../qml/Options.qml:25
+msgid "Android options"
+msgstr ""
+
+#: ../qml/Main.qml:333
+msgid "Windows, start, notifications, shared folder"
+msgstr ""
+
+#: ../qml/Main.qml:347
+msgid "Stop entry in the app list"
+msgstr ""
+
+#: ../qml/Main.qml:348
+msgid "Closing Android's window leaves Android running. This entry stops it."
+msgstr ""
+
+#: ../qml/Main.qml:369 ../qml/Main.qml:502
+msgid "Waydroid Help"
+msgstr ""
+
+#: ../qml/Main.qml:383 ../qml/Uninstaller.qml:13
+msgid "Uninstall Waydroid"
+msgstr ""
+
+#: ../qml/Main.qml:458
 msgid "Android's apps get entries once Android has started."
 msgstr ""
 
-#: ../qml/Main.qml:409
+#: ../qml/Main.qml:459
 msgid ""
-"Waydroid keeps Android's apps out of Ubuntu Touch's app list. Switch an app "
-"on to give it an entry there. This does not install or remove the app."
+"The switch shows an app in Ubuntu Touch's app list. Tap an app for more."
 msgstr ""
 
-#: ../qml/Main.qml:453
+#: ../qml/Main.qml:507
 msgid "Guide"
 msgstr ""
 
-#: ../qml/Main.qml:467
+#: ../qml/Main.qml:521
 msgid "These commands run in the Terminal app. Tap one to copy it."
 msgstr ""
 
-#: ../qml/Main.qml:489
+#: ../qml/Main.qml:543
 msgid "Shows whether Android is running."
 msgstr ""
 
-#: ../qml/Main.qml:490
+#: ../qml/Main.qml:544
 msgid "Opens Android's window."
 msgstr ""
 
-#: ../qml/Main.qml:491
+#: ../qml/Main.qml:545
 msgid "Stops Android."
 msgstr ""
 
-#: ../qml/Main.qml:492
+#: ../qml/Main.qml:546
 msgid "Downloads newer images, if there are any, and restarts Android."
 msgstr ""
 
-#: ../qml/Main.qml:493
+#: ../qml/Main.qml:547
 msgid ""
 "Connects adb to Android, to copy files in and out with adb push and adb "
 "pull. Turn on USB debugging in Android's developer options first."
 msgstr ""
 
-#: ../qml/Main.qml:494
+#: ../qml/Main.qml:548
 msgid "Shows Android's log."
 msgstr ""
 
-#: ../qml/Main.qml:495
+#: ../qml/Main.qml:549
 msgid "Shows Waydroid's own log."
 msgstr ""
 
-#: ../qml/Main.qml:514
+#: ../qml/Main.qml:568
 msgid "Copied"
 msgstr ""
 
-#: ../qml/Main.qml:517
+#: ../qml/Main.qml:571
 msgid ""
 "You copied a command to your clipboard. You can now paste and use it in the "
 "terminal app."
 msgstr ""
 
-#: ../qml/Main.qml:534
+#: ../qml/Main.qml:603
 msgid "Waydroid did not stop"
+msgstr ""
+
+#: ../qml/Options.qml:96
+msgid "A window for each app"
+msgstr ""
+
+#: ../qml/Options.qml:98
+msgid ""
+"Android apps open and switch like Ubuntu Touch's own. Swipe up from the "
+"bottom edge to go back. Changing this stops Android."
+msgstr ""
+
+#: ../qml/Options.qml:99
+msgid ""
+"Android apps open and switch like Ubuntu Touch's own. Start Android to "
+"change this."
+msgstr ""
+
+#: ../qml/Options.qml:119
+msgid "Start Android with the phone"
+msgstr ""
+
+#: ../qml/Options.qml:120
+msgid ""
+"Otherwise Android starts with the first app you open, which takes about 15 "
+"seconds."
+msgstr ""
+
+#: ../qml/Options.qml:139
+msgid "Android's notifications"
+msgstr ""
+
+#: ../qml/Options.qml:141
+msgid "Show them among Ubuntu Touch's. Takes effect at Android's next start."
+msgstr ""
+
+#: ../qml/Options.qml:142
+msgid "Start Android to change this."
+msgstr ""
+
+#: ../qml/Options.qml:168
+msgid "Vibration strength"
+msgstr ""
+
+#: ../qml/Options.qml:170
+msgid ""
+"Not in use yet: this Android was started before it. Stop Android, then open "
+"an Android app."
+msgstr ""
+
+#: ../qml/Options.qml:172
+msgid "For all of Android's vibrations. 100% is what the app asks for."
+msgstr ""
+
+#: ../qml/Options.qml:173
+msgid ""
+"For all of Android's vibrations. 100% is what the app asks for; %1% suits "
+"this phone."
+msgstr ""
+
+#: ../qml/Options.qml:174
+msgid "Let go of the slider to feel Android's last vibration again."
+msgstr ""
+
+#: ../qml/Options.qml:179
+msgid "Off"
+msgstr ""
+
+#: ../qml/Options.qml:222
+msgid "Shared folder"
+msgstr ""
+
+#: ../qml/Options.qml:224
+msgid ""
+"Android's files are in the folder Android in your home folder. To give "
+"Android a file, put it in Download there; the other folders can only be read."
+msgstr ""
+
+#: ../qml/Options.qml:225
+msgid ""
+"Shows Android's files in the folder Android in your home folder, to open and "
+"copy. They cannot be changed there."
+msgstr ""
+
+#: ../qml/Options.qml:245
+msgid "Android's own settings"
+msgstr ""
+
+#: ../qml/Options.qml:258
+msgid "Android %1"
+msgstr ""
+
+#: ../qml/Options.qml:260
+msgid "LineageOS %1"
+msgstr ""
+
+#: ../qml/Options.qml:262
+msgid "IP address: %1"
 msgstr ""
 
 #: ../qml/PasswordPrompt.qml:8

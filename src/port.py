@@ -42,6 +42,29 @@ PORTS = [
 FOREIGN_SERVERS = ["https://ota.waydro.id/", "https://volla.tech/"]
 
 
+# The Android addon for other phones (giuliac-ut, addons/android). It has the port's images for every
+# phone, and knows their address once they have a public one
+ADDON = "/userdata/ut-android-addon"
+
+
+def _addon():
+    try:
+        with open(ADDON + "/version", encoding="utf-8"):
+            pass
+    except OSError:
+        return None
+    base = ""
+    try:
+        with open(ADDON + "/images-address", encoding="utf-8") as f:
+            base = "".join(l.strip() for l in f if not l.startswith("#")).rstrip("/")
+    except OSError:
+        pass
+    return {"name": "Android addon", "devices": [], "port_dir": ADDON, "needs": "",
+            "ready_marker": ADDON + "/version" if base else "", "no_address": not base,
+            "system": base + "/system" if base else "", "vendor": base + "/vendor" if base else "",
+            "guide": "https://github.com/alpha-liu-01/giuliac-ut/blob/main/addons/android/package/README.md"}
+
+
 def _device():
     if shutil.which("getprop") is None:
         return ""
@@ -58,7 +81,7 @@ def find():
     for port in PORTS:
         if device in port["devices"] or os.path.isdir(port["port_dir"]):
             return port
-    return None
+    return _addon()
 
 
 def info():
@@ -71,6 +94,8 @@ def info():
         "name": port["name"],
         "ready": os.path.exists(port["ready_marker"]),
         "needs": port["needs"],
+        # nowhere to get the images from yet: whoever has them installs them by hand
+        "noAddress": port.get("no_address", False),
         "system": port["system"],
         "vendor": port["vendor"],
         "guide": port["guide"],

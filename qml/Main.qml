@@ -43,6 +43,8 @@ MainView {
     property bool pythonReady: false
     property bool stopping: false
     property bool stopEntry: false
+    property bool appWindows: false // each Android app has a window of its own
+    property alias errorDialog: dialogMessage
     // on a port with images of its own: images known not to start (Waydroid's, Volla's)
     readonly property bool foreignImages: wd.installed && wd.port.known && wd.foreignChannels
     // or images from a source the helper does not know, such as a test server
@@ -55,6 +57,9 @@ MainView {
         python.call('main.status.get', [], (result) => {
             root.wd = result;
             root.statusLoaded = true;
+        });
+        python.call('android.app_windows', [], (on) => {
+            root.appWindows = on;
         });
         python.call('main.stopapp.exists', [], (exists) => {
             root.stopEntry = exists;
@@ -83,13 +88,19 @@ MainView {
         if (!statusLoaded) {
             return "";
         }
-        if (wd.port.known && !wd.port.ready) {
+        if (wd.port.known && wd.port.noAddress && !wd.installed) {
+            return i18n.tr("The Android addon is installed, and its Android image is not. It has no public address yet: see the addon's README.");
+        }
+        if (wd.port.known && !wd.port.ready && !wd.port.noAddress) {
             return i18n.tr("Waydroid needs Ubuntu Touch %1 or later on this phone.").arg(wd.port.needs);
         }
         if (!wd.installed) {
             return wd.port.known ? i18n.tr("This phone's Ubuntu Touch port has Android images of its own.") : "";
         }
         var date = wd.systemDate > wd.vendorDate ? wd.systemDate : wd.vendorDate;
+        if (wd.byHand) {
+            return i18n.tr("Images of %1, installed by hand.").arg(date);
+        }
         if (foreignImages) {
             return i18n.tr("Images of %1 from %2. Those do not start on this phone; switch to the port's images below.").arg(date).arg(wd.otaHost);
         }
@@ -103,6 +114,16 @@ MainView {
     }
 
     function openAndroid() {
+        if (root.appWindows) {
+            // no window for all of Android: only start it
+            python.call('android.android.start', [], (error) => {
+                if (error) {
+                    PopupUtils.open(dialogMessage, root, { title: i18n.tr("Android did not start"), text: error });
+                }
+            });
+            statusTimer.restart();
+            return;
+        }
         Qt.openUrlExternally("application:///Waydroid.desktop");
         statusTimer.restart();
     }
@@ -245,9 +266,9 @@ MainView {
                             spacing: units.gu(2)
 
                             Button {
-                                text: i18n.tr("Open")
+                                text: root.appWindows ? i18n.tr("Start") : i18n.tr("Open")
                                 color: theme.palette.normal.positive
-                                enabled: !root.stopping
+                                enabled: !root.stopping && (!root.appWindows || root.wd.session === "STOPPED")
                                 onClicked: root.openAndroid()
                             }
 
@@ -260,7 +281,7 @@ MainView {
                     }
 
                     ListItem {
-                        visible: root.statusLoaded && (!root.wd.installed || root.foreignImages || root.otherImages)
+                        visible: root.statusLoaded && !root.wd.port.noAddress && (!root.wd.installed || root.foreignImages || root.otherImages)
                         height: visible ? installLayout.height + (divider.visible ? divider.height : 0) : 0
                         ListItemLayout {
                             id: installLayout
@@ -293,12 +314,28 @@ MainView {
                         height: visible ? appsLayout.height + (divider.visible ? divider.height : 0) : 0
                         ListItemLayout {
                             id: appsLayout
-                            title.text: i18n.tr("Android apps in the app list")
+                            title.text: i18n.tr("Android apps")
+                            subtitle.text: i18n.tr("Open, show in the app list, install, remove")
                             ProgressionSlot {}
                         }
 
                         onClicked: {
                             pageStack.push(page1);
+                        }
+                    }
+
+                    ListItem {
+                        visible: root.wd.installed && !root.foreignImages
+                        height: visible ? optionsLayout.height + (divider.visible ? divider.height : 0) : 0
+                        ListItemLayout {
+                            id: optionsLayout
+                            title.text: i18n.tr("Android options")
+                            subtitle.text: i18n.tr("Windows, start, notifications, shared folder")
+                            ProgressionSlot {}
+                        }
+
+                        onClicked: {
+                            pageStack.push(Qt.resolvedUrl("Options.qml"));
                         }
                     }
 
@@ -362,6 +399,19 @@ MainView {
             header: PageHeader {
                 id: header1
                 title: i18n.tr("Android apps")
+                trailingActionBar {
+                    actions: [
+                        Action {
+                            iconName: "add"
+                            text: i18n.tr("Install an app from a file")
+                            enabled: root.wd.session === "RUNNING" || root.wd.session === "FROZEN"
+                            onTriggered: {
+                                const page = pageStack.push(Qt.resolvedUrl("InstallApk.qml"));
+                                page.installed.connect(page1.load);
+                            }
+                        }
+                    ]
+                }
             }
 
             property var apps: []
@@ -406,12 +456,16 @@ MainView {
                         wrapMode: Text.WordWrap
                         text: page1.loaded && page1.apps.length === 0
                               ? i18n.tr("Android's apps get entries once Android has started.")
-                              : i18n.tr("Waydroid keeps Android's apps out of Ubuntu Touch's app list. Switch an app on to give it an entry there. This does not install or remove the app.")
+                              : i18n.tr("The switch shows an app in Ubuntu Touch's app list. Tap an app for more.")
                     }
                 }
 
                 delegate: ListItem {
                     height: appLayout.height + (divider.visible ? divider.height : 0)
+                    onClicked: {
+                        const page = pageStack.push(Qt.resolvedUrl("AppPage.qml"), { app: modelData });
+                        page.changed.connect(page1.load);
+                    }
                     ListItemLayout {
                         id: appLayout
                         title.text: modelData.name
@@ -526,6 +580,21 @@ MainView {
         }
     }
 
+    // title and text are given when it is opened
+    Component {
+        id: dialogMessage
+
+        Dialog {
+            id: dialogueMessage
+
+            Button {
+                text: i18n.tr("Ok")
+                color: theme.palette.normal.focus
+                onClicked: PopupUtils.close(dialogueMessage)
+            }
+        }
+    }
+
     Component {
         id: dialogError
 
@@ -553,6 +622,7 @@ MainView {
                 python.call('main.appdrawer.sync', []);
             });
             importNames('installer', ['installer'], () => {});
+            importModule('android', () => {});
 
             importModule('pam', () => {});
             importModule('password_type', () => {

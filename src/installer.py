@@ -226,6 +226,10 @@ class Installer:
             elif seen["already"] and not seen["download"]:
                 pyotherside.send('finished', True, 'already', '')
             else:
+                # The port's Android has a window per app from the start on: start it once, for its icons
+                if p is not None and not force:
+                    subprocess.run(["systemctl", "--user", "start", "--no-block", "waydroid-session.service"],
+                                   stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 pyotherside.send('finished', True, 'installed', '')
 
         return self._start(work)

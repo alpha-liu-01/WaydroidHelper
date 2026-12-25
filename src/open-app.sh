@@ -32,6 +32,10 @@ case "$1" in
     *) echo "usage: open-app.sh launch PACKAGE | intent ACTION URI" >&2; exit 2 ;;
 esac
 
+# With a window per app, Android's full window is not used: open the app and be
+# done. (Entries that call this script are replaced then; one may be left.)
+[ -e "$HOME/.local/share/waydroid/multi-windows" ] && exec waydroid app "$@"
+
 # A frozen session counts: `waydroid app` thaws it and returns at once.
 up() {
     waydroid status 2>/dev/null | grep -Eq '^Session:[[:space:]]*(RUNNING|FROZEN)'

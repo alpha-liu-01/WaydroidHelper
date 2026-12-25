@@ -17,6 +17,7 @@
 import configparser
 import datetime
 import os
+import struct
 import subprocess
 import urllib.parse
 
@@ -48,6 +49,25 @@ def _write_desktop(desktop, path):
     os.replace(tmp, path)
 
 
+def image_time(path):
+    """When an image was built, from its file system's header; 0 if it does not say. Waydroid only
+    notes the date of what it downloaded itself, which is wrong for an image put in by hand."""
+    try:
+        with open(path, "rb") as f:
+            f.seek(1024)
+            header = f.read(1024)
+        if struct.unpack_from("<I", header, 0)[0] == 0xE0F5E1E2:  # EROFS
+            stamp = struct.unpack_from("<Q", header, 24)[0]
+        elif struct.unpack_from("<H", header, 56)[0] == 0xEF53:  # ext4
+            stamp = struct.unpack_from("<I", header, 264)[0]
+        else:
+            return 0
+    except (OSError, struct.error):
+        return 0
+    # some builds write a fixed date instead
+    return stamp if 1577836800 < stamp < 4102444800 else 0
+
+
 class Status:
     def get(self):
         """Waydroid's state: installed, session, image dates and channels."""
@@ -60,6 +80,7 @@ class Status:
             "vendorOta": "",
             "portChannels": False,
             "foreignChannels": False,
+            "byHand": False,
             "otaHost": "",
             "port": port.info(),
         }
@@ -75,17 +96,26 @@ class Status:
             result["installed"] = all(os.path.exists(os.path.join(images_path, i)) for i in IMAGES)
             result["systemOta"] = w.get("system_ota", "")
             result["vendorOta"] = w.get("vendor_ota", "")
-            for key, out in (("system_datetime", "systemDate"), ("vendor_datetime", "vendorDate")):
+            for key, out, image in (("system_datetime", "systemDate", "system.img"),
+                                    ("vendor_datetime", "vendorDate", "vendor.img")):
                 try:
-                    stamp = int(w.get(key, "0"))
-                    if stamp > 0:
-                        result[out] = datetime.datetime.fromtimestamp(stamp).strftime("%Y-%m-%d")
+                    noted = int(w.get(key, "0"))
                 except ValueError:
-                    pass
+                    noted = 0
+                built = image_time(os.path.join(images_path, image))
+                # a download is noted with a time after its build
+                if built > noted + 3600:
+                    result["byHand"] = True
+                stamp = built or noted
+                if stamp > 0:
+                    result[out] = datetime.datetime.fromtimestamp(stamp).strftime("%Y-%m-%d")
             p = result["port"]
             if p["known"]:
                 result["portChannels"] = (result["systemOta"].startswith(p["system"] + "/")
                                           and result["vendorOta"].startswith(p["vendor"] + "/"))
+                if p["noAddress"]:
+                    result["portChannels"] = not any(result[k].startswith(s) for k in ("systemOta", "vendorOta")
+                                                     for s in port.FOREIGN_SERVERS)
                 result["foreignChannels"] = any(result[k].startswith(s) for k in ("systemOta", "vendorOta")
                                                 for s in port.FOREIGN_SERVERS)
             result["otaHost"] = urllib.parse.urlsplit(result["systemOta"]).netloc
@@ -132,10 +162,15 @@ class Appdrawer:
     an app shown here gets an entry of its own, waydroidhelper.<package>.desktop,
     which Waydroid does not touch. Waydroid's file stays the source: the copy is
     refreshed from it, and removed when the app is gone from Android.
+
+    With a window per app (android.app_windows) Waydroid's own entries are the
+    ones to show: Lomiri finds an app's window through the entry of that name,
+    and a patched Waydroid keeps the choice in SHOW_KEY. Our copies go then.
     """
     PREFIX = "waydroid."
     OWN_PREFIX = "waydroidhelper."
     SOURCE_KEY = "X-WaydroidHelper-Source"
+    SHOW_KEY = "X-WayDroid-Show"
 
     def _source(self, package):
         return os.path.join(APPS_DIR, self.PREFIX + package + ".desktop")
@@ -172,8 +207,18 @@ class Appdrawer:
         desktop["Desktop Entry"][self.SOURCE_KEY] = self.PREFIX + package + ".desktop"
         _write_desktop(desktop, self._own(package))
 
+    def _show_source(self, package, shown):
+        desktop = _read_desktop(self._source(package))
+        if not desktop.has_section("Desktop Entry"):
+            return
+        desktop["Desktop Entry"][self.SHOW_KEY] = "true" if shown else "false"
+        desktop["Desktop Entry"]["NoDisplay"] = "false" if shown else "true"
+        _write_desktop(desktop, self._source(package))
+
     def sync(self):
         """Refresh our entries from Waydroid's, and drop those of removed apps."""
+        import android
+        windows = android.app_windows()
         try:
             names = os.listdir(APPS_DIR)
         except OSError:
@@ -186,9 +231,11 @@ class Appdrawer:
             own = os.path.join(APPS_DIR, n)
             if not _read_desktop(own).has_option("Desktop Entry", self.SOURCE_KEY):
                 continue  # not one of ours
-            if package in packages:
+            if package in packages and not windows:
                 self._write_own(package)
             else:
+                if package in packages:
+                    self._show_source(package, True)
                 os.remove(own)
 
     def list(self):
@@ -205,6 +252,7 @@ class Appdrawer:
                 "package": package,
                 "name": entry.get("Name", package),
                 "icon": entry.get("Icon", ""),
+                "entry": self.PREFIX + package + ".desktop",
                 "shown": visible or os.path.exists(self._own(package)),
             })
         return sorted(apps, key=lambda a: a["name"].lower())
@@ -213,7 +261,10 @@ class Appdrawer:
         source = self._source(package)
         if not os.path.exists(source):
             return False
-        if shown:
+        import android
+        if android.app_windows():
+            self._show_source(package, shown)
+        elif shown:
             self._write_own(package)
         else:
             if os.path.exists(self._own(package)):

@@ -20,12 +20,23 @@ Current features:
   Touch hides every app entry again each time Android starts; an app switched on here
   gets an entry of its own, which stays. It opens the app in Waydroid's full window, so
   Android's Home button and its other apps keep working.
+  Where the port gives each Android app a window of its own, the switch shows Waydroid's
+  own entry instead, which opens that window.
+* A page for each Android app: open it, show it in the app list, Android's own page for it
+  (permissions, storage, force stop), remove it
+* Install an Android app from an `.apk` file
+* Android options: a window for each app and starting Android with the phone (both where the
+  port supports them), Android's notifications, how strong Android's vibrations are and a
+  shared folder (where the port has them),
+  Android's own settings, its version and IP address
 * An entry in the app list that stops Android
 * Uninstall Waydroid
 * Help: commands for the Terminal app
 
 A port is added to `src/port.py`: its device names, its image channels, and the release
-of Ubuntu Touch its images need.
+of Ubuntu Touch its images need. Phones with the
+[Android addon](https://github.com/alpha-liu-01/giuliac-ut/tree/main/addons/android) are
+recognised by it, and get its images.
 
 Thanks to all the volunteers keeping this software maintained!
 
